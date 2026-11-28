@@ -3,6 +3,8 @@ TODO
 
 This file contains an imcomplete list of things to be done, not necessarily ordered by importance or urgence.
 
+* detect and process this case - we are adding one file to the new archive and this file does not exist
+
 * O3MIX model produces incorrect file that differs from original file after uncompression
 
 * check BitCoder, it may generate wrong compressed data sometimes
