@@ -7,7 +7,6 @@
 
 // this is to remove defines min, max in windows headers because they conflict with std::min std::max 
 //#define NOMINMAX
-
 //#include <windows.h>
 #include "utils/include/string_utils.h"
 #include "LogEngine2/LogEngine.h" // for uchar, uint, ulong definitions
@@ -49,9 +48,7 @@ void PrintWindowsErrorMessage(const TCHAR* lpszFunction);
 bool SaveLogConfigFile(int resID, const std::string& fileName);
 #endif
 
-
 //std::string toOEM(const string_t& str);
-
 //void SaveToFile(std::string fileName, char* buf, uint len);
 //void LoadFromFile(std::string fileName, char* buf, uint len);
 //void SaveTo(std::string fileName, uint8_t* buf, int len);
