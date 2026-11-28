@@ -38,11 +38,11 @@ typedef unsigned long long ullong;
 #define EndLine "\r\n"
 #define EndLineChar '\n'
 // this macro works with both string and wstring, looks like CRChar/LFChar is automatically extended to wchar_t for string
-#define BUILD_ENDL(_) (_) += CRChar; (_) += LFChar
+#define ADD_ENDL(_) (_) += CRChar; (_) += LFChar
 #else
 #define EndLine "\n"
 #define EndLineChar '\n'
-#define BUILD_ENDL(_) ((_) += LFChar)
+#define ADD_ENDL(_) ((_) += LFChar)
 #endif
 
 LOGENGINE_NS_BEGIN
@@ -81,8 +81,8 @@ std::string ExtractFileExt(const std::string& FileName);
 // excludes file extention from FileName
 std::string StripFileExt(const std::string& FileName);
 
-// replaces in string S all occurrences of OldPattern by NewPattern
-std::string StringReplace(const std::string& S, const std::string& OldPattern, const std::string& NewPattern);
+// replaces in SearchString all occurrences of SearchPattern by ReplacePattern
+std::string StringReplace(const std::string& SearchString, const std::string& SearchPattern, const std::string& ReplacePattern);
 
 tm_point GetCurrTimePoint();
 
@@ -124,10 +124,11 @@ std::string TrimRight(const std::string& str);
 
 
 // checks if string contains unsigned integer or not
-bool isUInt(std::string& value);
+bool IsUInt(std::string& value);
 
 uint GetThreadID();
 uint GetThreadID(const std::thread::id& id);
+uint GetPID();
 
 // parameter needs to be passed by value
 std::string StrToLower(std::string str);

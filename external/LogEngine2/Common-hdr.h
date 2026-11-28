@@ -274,7 +274,7 @@ LOGENGINE_INLINE std::string StripFileExt(const std::string& FileName)
 		return FileName;
 }
 
-LOGENGINE_INLINE std::string StringReplace(const std::string& S, const std::string& SearchPattern, const std::string& ReplacePattern)
+/*LOGENGINE_INLINE std::string StringReplace(const std::string& S, const std::string& SearchPattern, const std::string& ReplacePattern)
 {
 	if(SearchPattern.size() == 0 || S.size() == 0)
 		return "";
@@ -288,7 +288,7 @@ LOGENGINE_INLINE std::string StringReplace(const std::string& S, const std::stri
 	temp1 = SearchStr.c_str();
 	while(true)
 	{
-		temp2 = (char*)strstr(temp1, SearchPattern.c_str()); // explicit cast requred by C++ Builder 6
+		temp2 = (char*)strstr(temp1, SearchPattern.c_str()); // explicit cast requred by C++ Builder
 		if(temp2 == nullptr)
 		{
 			Result += temp1;
@@ -300,7 +300,32 @@ LOGENGINE_INLINE std::string StringReplace(const std::string& S, const std::stri
 		temp1   = temp2 + SearchPattern.length();
 	}
 	return Result;
+}*/
+
+LOGENGINE_INLINE std::string StringReplace(const std::string& SearchString, const std::string& SearchPattern, const std::string& ReplacePattern)
+{
+	if (SearchPattern.size() == 0 || SearchString.size() == 0)
+		return "";
+
+	std::string result;
+	result.reserve(2*SearchString.size()); // reserve more than SearchString, just in case
+
+	size_t pos1 = 0, pos2 = 0;
+	while (true)
+	{
+		pos2 = SearchString.find(SearchPattern, pos1);
+		if (pos2 == std::string::npos) break;
+
+		result += SearchString.substr(pos1, pos2 - pos1);
+		result += ReplacePattern;
+		pos1 = pos2 + SearchPattern.size();
+	}
+
+	result += SearchString.substr(pos1);
+
+	return result;
 }
+
 
 // remove any leading and traling \n and \r
 LOGENGINE_INLINE std::string DelCRLF(const std::string& str)
@@ -499,7 +524,7 @@ int CompareNCase(const std::string& str1, const std::string& str2)
 //#endif
 } */
 
-LOGENGINE_INLINE bool isUInt(std::string & value)
+LOGENGINE_INLINE bool IsUInt(std::string & value)
 {
 	if (value.size() == 0) return false;
 
@@ -525,6 +550,15 @@ LOGENGINE_INLINE uint GetThreadID(const std::thread::id& id)
 	uint thrID;
 	ss >> thrID;
 	return thrID;
+}
+
+LOGENGINE_INLINE uint GetPID()
+{
+#ifdef WIN32
+	return GetCurrentProcessId();
+#else
+	return getpid();
+#endif
 }
 
 static char mytolower(int c) // to eliminate compile warning "warning C4244: '=': conversion from 'int' to 'char', possible loss of data"

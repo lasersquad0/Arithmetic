@@ -112,7 +112,7 @@ LOGENGINE_INLINE uint Properties::GetUInt(const std::string& property, uint defa
 
 	std::string value = Trim(GetValue(property));
 
-	if (!isUInt(value)) return defaultValue; // return defaultValue if string is NOT an integer
+	if (!IsUInt(value)) return defaultValue; // return defaultValue if string is NOT an integer
 
 	ulong res = strtoul(value.c_str(), nullptr, 10);
 	//if (res == ULONG_MAX) return defaultValue; // overflow of unsigned long
