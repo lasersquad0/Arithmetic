@@ -688,7 +688,7 @@ void __stdcall PackSetDefaultParams(PackDefaultParamStruct* dps)
 
     ShutDownLogger(); // free all previous loggers to avoid name conflict
     
-    // initialize logger again with new filename
+    // re-initialize logger again with new filename
     LogEngine::Logger& logger = LogEngine::GetFileLogger(LOGGER_NAME, convert_string<char>(ARPackParams.LOGFILENAME));
     logger.SetLogLevel(LogEngine::llDebug);
     auto sink = logger.GetSink(LOGGER_NAME);
