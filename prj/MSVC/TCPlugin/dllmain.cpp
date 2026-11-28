@@ -1,16 +1,17 @@
 // dllmain.cpp : Defines the entry point for the DLL application.
 
+#include <tchar.h>
 #include <io.h>
 //#include <fcntl.h>
 #include <chrono>
 //#include <source_location>
-#include "framework.h"
 #include "wcxhead.h"
 #include "LogEngine2/LogEngine.h"
 #include "Archiver.h"
 #include "TCCallback.h"
 #include "resource.h"
 #include "Utils.h"
+#include "PluginParams.h"
 
 
 using namespace std;
@@ -24,8 +25,8 @@ static const char* ArchiveOpenMode[2] = { "PK_OM_LIST", "PK_OM_EXTRACT" };
 #define FUNC std::string("[" __FUNCTION__ "]")
 
 #define IsOperationCorrect(_) (_ >= PK_SKIP && _ <= PK_EXTRACT)
-#define IsOpenModeCorrect(_) (_ >= PK_OM_LIST && _ <= PK_OM_EXTRACT)
-#define IsArcDataCorrect(_) (_ > 0 && _ <= ARCHIVES_MAX)
+#define IsOpenModeCorrect(_)  (_ >= PK_OM_LIST && _ <= PK_OM_EXTRACT)
+#define IsArcDataCorrect(_)   (_ > 0 && _ <= ARCHIVES_MAX)
 
 typedef struct
 {
@@ -50,22 +51,17 @@ static ArchiveRec ArchiveList[ARCHIVES_MAX + 1];  // 0 for packing, 1..ARCHIVES_
 // Compression parmeters for new archives. Loaded from special TC .ini file when plugin is initialised
 PluginParameters ARPackParams;
 
-#undef LOG_INFO
-#undef LOG_WARN
-#undef LOG_ERROR
-
-#define LOG_INFO(_)  LogEngine::GetLogger(LOGGER_NAME).Info(_)
-#define LOG_WARN(_)  LogEngine::GetLogger(LOGGER_NAME).Warn(_)
-#define LOG_ERROR(_) LogEngine::GetLogger(LOGGER_NAME).Error(_)
+#define GETL() LogEngine::GetLogger(LOGGER_NAME)
 
 // Default ini file name where plugin stores its parameters. Path to this ini file is got from PackSetDefaultParams call 
 #define DEF_INIFILENAME U("wcx_arpacker.ini")
-char_t IniFileName[MAX_PATH] = DEF_INIFILENAME;
+char_t IniFileName[MAX_PATH] = DEF_INIFILENAME; //TODO path can be longer than MAX_PATH in reality
 
-void InitLogger()
+static void InitLogger()
 {
     char_t logfn[MAX_PATH];
     // this call will not actually read inifile because it is not initialized at this moment of time
+    // NOTE! if IniFileName does not contain a full path to the file, the system searches for the file in the Windows directory.
     GetPrivateProfileString(CONFIG_SECTION, CONFIG_PARAM_LOGFILENAME, LOGGER_FILE_NAME, logfn, MAX_PATH, IniFileName);
     auto lastErr = GetLastError();
 
@@ -73,13 +69,12 @@ void InitLogger()
     LogEngine::Logger& logger = LogEngine::GetFileLogger(LOGGER_NAME, convert_string<char>(logfn));
     logger.SetPattern("%LOGLEVEL% %DATETIME% #%THREAD% : %MSG%");
     logger.Info("LogEngine STARTED");
-    if(lastErr == ERROR_FILE_NOT_FOUND) logger.WarnFmt("Ini file '{}' not found.", convert_string<char>(IniFileName));
+    if (lastErr == ERROR_FILE_NOT_FOUND) logger.WarnFmt("Ini file '{}' not found.", convert_string<char>(IniFileName));
 }
 
-void ShutDownLogger()
+static void ShutDownLogger()
 {
-    LogEngine::Logger& logger = LogEngine::GetLogger(LOGGER_NAME);
-    logger.Info("LogEngine STOPPED");
+    GETL().Info("LogEngine STOPPED");
     LogEngine::ShutdownLoggers();
 }
 
@@ -94,19 +89,27 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
     switch (ul_reason_for_call)
     {
     case DLL_PROCESS_ATTACH:
+        // we need full path to IniFileName because GetPrivateProfileString tries to find .ini file in Windows directory when full path is not specified.
+        char_t tmpIniFileName[MAX_PATH];
+        GetCurrentDirectory(MAX_PATH, tmpIniFileName);
+        _tcscat_s(tmpIniFileName, MAX_PATH, U("\\"));
+        _tcscat_s(tmpIniFileName, MAX_PATH, IniFileName);
+        _tcscpy_s(IniFileName, MAX_PATH, tmpIniFileName);
+
         InitLogger();
-        LOG_INFO("DLL_PROCESS_ATTACH called");
+
+        GETL().Info("DLL_PROCESS_ATTACH called");
         memset(ArchiveList, 0, sizeof(ArchiveRec)* (ARCHIVES_MAX + 1)); 
         InitializeCriticalSection(&slotcriticalsection);
         break;
     case DLL_THREAD_ATTACH:
-       // LOG_INFO("DLL_THREAD_ATTACH called"); // called too often in TC
+       //GETL().Info("DLL_THREAD_ATTACH called"); // called too often in TC
         break;
     case DLL_THREAD_DETACH:
-       // LOG_INFO("DLL_THREAD_DETACH called"); // called too often in TC
+       //GETL().Info("DLL_THREAD_DETACH called"); // called too often in TC
         break;
     case DLL_PROCESS_DETACH: 
-        LOG_INFO("DLL_PROCESS_DETACH called");
+        GETL().Info("DLL_PROCESS_DETACH called");
         ShutDownLogger();
         DeleteCriticalSection(&slotcriticalsection);
         break;
@@ -118,7 +121,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
 //this is mandatory function that must present in plugin
 int __stdcall OpenArchive(tOpenArchiveData* ArchiveData)
 { 
-    LOG_WARN("WEIRD: [OpenArchive] called however it should not be called");
+    GETL().Warn("WEIRD: [OpenArchive] called however it should not be called");
 
     ArchiveData->OpenResult = E_EOPEN;
     return INVALID_ARC_HANDLE;
@@ -126,10 +129,12 @@ int __stdcall OpenArchive(tOpenArchiveData* ArchiveData)
 
 int __stdcall OpenArchiveW(tOpenArchiveDataW* ArchiveData)
 {
-    LogEngine::Logger& logger = LogEngine::GetLogger(LOGGER_NAME);
+    auto& logger = LogEngine::GetLogger(LOGGER_NAME);
 
-    char ArcNameA[MAX_PATH];
-    WCHARtoChar(ArcNameA, ArchiveData->ArcName);
+    std::string ArcNameA = convert_string<char>(ArchiveData->ArcName);
+
+    //char ArcNameA[MAX_PATH];
+    //WCHARtoChar(ArcNameA, ArchiveData->ArcName);
 
     if(IsOpenModeCorrect(ArchiveData->OpenMode))
         logger.InfoFmt("{} OpenMode={} ArcName={}", FUNC, ArchiveOpenMode[ArchiveData->OpenMode], ArcNameA);
@@ -178,7 +183,7 @@ int __stdcall OpenArchiveW(tOpenArchiveDataW* ArchiveData)
     }
 
     
-    strcpy_s(ArchiveList[ArcHandle].ArchiveName, MAX_PATH, ArcNameA);
+    strcpy_s(ArchiveList[ArcHandle].ArchiveName, MAX_PATH, ArcNameA.c_str());
     wcscpy_s(ArchiveList[ArcHandle].ArchiveNameW, MAX_PATH, ArchiveData->ArcName);
     ArchiveList[ArcHandle].ArchiveOpen = true;
     ArchiveList[ArcHandle].ArchivePos = 0; 
@@ -190,7 +195,7 @@ int __stdcall OpenArchiveW(tOpenArchiveDataW* ArchiveData)
 
 int __stdcall CloseArchive(int hArcData)
 {
-    LOG_INFO(FUNC + " called");
+    GETL().Info(FUNC + " called");
 
     if (IsArcDataCorrect(hArcData)) 
     {
@@ -207,7 +212,7 @@ int __stdcall ReadHeader(int hArcData, tHeaderData* HeaderData)
 {
     UNREFERENCED_PARAMETER(hArcData);
     UNREFERENCED_PARAMETER(HeaderData);
-    LOG_WARN("WEIRD: [ReadHeader] called however it should not be called");
+    GETL().Warn("WEIRD: [ReadHeader] called however it should not be called");
 
     return E_EREAD;
 }
@@ -217,14 +222,14 @@ int __stdcall ReadHeader(int hArcData, tHeaderData* HeaderData)
 //    UNREFERENCED_PARAMETER(hArcData);
 //    UNREFERENCED_PARAMETER(HeaderDataEx);
 //
-//    LOG_WARN("WEIRD: [ReadHeaderEx] called however it should not be called");
+//    GETL().Warn("WEIRD: [ReadHeaderEx] called however it should not be called");
 //
 //    return E_EREAD;
 //}
 
 int __stdcall ReadHeaderExW(int hArcData, tHeaderDataExW* HeaderDataExW)
 {
-    LogEngine::Logger& logger= LogEngine::GetLogger(LOGGER_NAME);
+    auto& logger= LogEngine::GetLogger(LOGGER_NAME);
     logger.Info(FUNC + " called");
 
     if (IsArcDataCorrect(hArcData) && ArchiveList[hArcData].ArchiveOpen)
@@ -265,7 +270,7 @@ int __stdcall ReadHeaderExW(int hArcData, tHeaderDataExW* HeaderDataExW)
 
 int __stdcall ProcessFileW(int hArcData, int Operation, WCHAR* DestPath, WCHAR* DestName)
 {
-    LogEngine::Logger& logger = LogEngine::GetLogger(LOGGER_NAME);
+    auto& logger = LogEngine::GetLogger(LOGGER_NAME);
 
     if(IsOperationCorrect(Operation)) 
         logger.InfoFmt("{} Op={}", FUNC, FileOperations[Operation]);
@@ -377,7 +382,7 @@ int __stdcall ProcessFile(int hArcData, int Operation, char* DestPath, char* Des
     UNREFERENCED_PARAMETER(DestPath);
     UNREFERENCED_PARAMETER(DestName);
 
-    LOG_WARN("WEIRD: [ProcessFile] called however it should not be called");
+    GETL().Warn("WEIRD: [ProcessFile] called however it should not be called");
 
     return E_EREAD;
 }
@@ -386,11 +391,12 @@ int __stdcall PackFilesW(WCHAR* PackedFile, WCHAR* SubPath, WCHAR* SrcPath, WCHA
 {
     UNREFERENCED_PARAMETER(Flags);
 
-    LOG_INFO(FUNC + " called");
-    LOG_INFO(FUNC + " PackedFile:" + convert_string<char>(PackedFile));
-    LOG_INFO(FUNC + " SubPath:" + (SubPath==nullptr? "is NULL" : convert_string<char>(SubPath)));
-    LOG_INFO(FUNC + " SrcPath:" + convert_string<char>(SrcPath));
-    LOG_INFO(FUNC + " AddList[0]:" + convert_string<char>(AddList));
+    auto& logger = LogEngine::GetLogger(LOGGER_NAME);
+    logger.Info(FUNC + " called");
+    logger.Info(FUNC + " PackedFile:" + convert_string<char>(PackedFile));
+    logger.Info(FUNC + " SubPath:" + (SubPath==nullptr? "is NULL" : convert_string<char>(SubPath)));
+    logger.Info(FUNC + " SrcPath:" + convert_string<char>(SrcPath));
+    logger.Info(FUNC + " AddList[0]:" + convert_string<char>(AddList));
 
     WCHAR* p;
     int retval = 0;
@@ -420,12 +426,12 @@ int __stdcall PackFilesW(WCHAR* PackedFile, WCHAR* SubPath, WCHAR* SrcPath, WCHA
     }
     catch (exception& e)
     {
-        LOG_ERROR(FUNC + e.what());
+        logger.Error(FUNC + e.what());
         return E_EREAD;
     }
     catch (...)
     {
-        LOG_ERROR(FUNC + " UNKNOWN ERROR");
+        logger.Error(FUNC + " UNKNOWN ERROR");
         return E_EREAD;
     }
 
@@ -434,7 +440,8 @@ int __stdcall PackFilesW(WCHAR* PackedFile, WCHAR* SubPath, WCHAR* SrcPath, WCHA
 
 int __stdcall DeleteFiles(char* PackedFile, char* DeleteList)
 {
-    LOG_INFO(FUNC + " called");
+    auto& logger = LogEngine::GetLogger(LOGGER_NAME);
+    logger.Info(FUNC + " called");
 
     if (DeleteList == nullptr)
         return E_BAD_DATA;
@@ -449,12 +456,12 @@ int __stdcall DeleteFiles(char* PackedFile, char* DeleteList)
     }
     catch (exception& e)
     {
-        LOG_ERROR(FUNC + e.what());
+        logger.Error(FUNC + e.what());
         return E_EREAD;
     }
     catch (...)
     {
-        LOG_ERROR(FUNC + " Unknown error caught!");
+        logger.Error(FUNC + " Unknown error caught!");
         return E_EREAD;
     }
     
@@ -463,7 +470,8 @@ int __stdcall DeleteFiles(char* PackedFile, char* DeleteList)
 
 int __stdcall DeleteFilesW(WCHAR* PackedFile, WCHAR* DeleteList)
 {
-    LOG_INFO(FUNC + " called");
+    auto& logger = LogEngine::GetLogger(LOGGER_NAME);
+    logger.Info(FUNC + " called");
 
     if (DeleteList == nullptr)
         return E_BAD_DATA;
@@ -478,12 +486,12 @@ int __stdcall DeleteFilesW(WCHAR* PackedFile, WCHAR* DeleteList)
     }
     catch (exception& e)
     {
-        LOG_ERROR(FUNC + e.what());
+        logger.Error(FUNC + e.what());
         return E_EREAD;
     }
     catch (...)
     {
-        LOG_ERROR(FUNC + " Unknown error caught!");
+        logger.Error(FUNC + " Unknown error caught!");
         return E_EREAD;
     }
 
@@ -492,7 +500,7 @@ int __stdcall DeleteFilesW(WCHAR* PackedFile, WCHAR* DeleteList)
 
 int __stdcall GetPackerCaps()
 {
-    LOG_INFO(FUNC + " called");
+    GETL().Info(FUNC + " called");
     return PK_CAPS_MULTIPLE | PK_CAPS_DELETE | PK_CAPS_OPTIONS | PK_CAPS_NEW;
    // return PK_CAPS_NEW | PK_CAPS_MODIFY | PK_CAPS_DELETE | PK_CAPS_OPTIONS | PK_CAPS_MEMPACK | PK_CAPS_BY_CONTENT | PK_CAPS_SEARCHTEXT;
 }
@@ -601,17 +609,18 @@ BOOL CALLBACK DialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 void __stdcall ConfigurePacker(HWND ParentHandle, HINSTANCE hinstance)
 {
-    LOG_INFO(FUNC + " START");
-    LOG_INFO(FUNC + " IniFile:" + convert_string<char>(IniFileName));
+    auto& logger = LogEngine::GetLogger(LOGGER_NAME);
+    logger.Info(FUNC + " START");
+    logger.Info(FUNC + " IniFile: " + convert_string<char>(IniFileName));
     
-    // You may set here packing parameters here (NOT unpacking!) 
+    // You may set packing parameters here (NOT unpacking!) 
     DialogBox(hinstance, MAKEINTRESOURCE(IDD_DIALOG1), ParentHandle, (DLGPROC)&DialogProc);
-    LOG_INFO(FUNC + " END");
+    logger.Info(FUNC + " END");
 }
 
 int __stdcall GetBackgroundFlags(void)
 {
-    LOG_INFO(FUNC + " called");
+    GETL().Info(FUNC + " called");
     return BACKGROUND_UNPACK | BACKGROUND_PACK; // | BACKGROUND_MEMPACK;   // Support two out of three: Pack and Unpack
 }
 
@@ -682,9 +691,10 @@ void __stdcall PackSetDefaultParams(PackDefaultParamStruct* dps)
     // initialize logger again with new filename
     LogEngine::Logger& logger = LogEngine::GetFileLogger(LOGGER_NAME, convert_string<char>(ARPackParams.LOGFILENAME));
     logger.SetLogLevel(LogEngine::llDebug);
-    logger.GetSink(LOGGER_NAME)->SetLogLevel(LogEngine::llDebug);
-    LogEngine::PatternLayout* lay = dynamic_cast<LogEngine::PatternLayout*>(logger.GetSink(LOGGER_NAME)->GetLayout());
-    lay->SetPattern("%LOGLEVEL% %DATETIME% #%THREAD% : %MSG%");
+    auto sink = logger.GetSink(LOGGER_NAME);
+    sink->SetLogLevel(LogEngine::llDebug);
+    //LogEngine::PatternLayout* lay = dynamic_cast<LogEngine::PatternLayout*>(logger.GetSink(LOGGER_NAME)->GetLayout());
+    sink->SetPattern("%LOGLEVEL% %DATETIME% #%THREAD% : %MSG%");
 
     logger.InfoFmt("{} called", FUNC);
     logger.InfoFmt("{} TC IniFile: {}", FUNC, dps->DefaultIniName);
@@ -694,28 +704,28 @@ void __stdcall PackSetDefaultParams(PackDefaultParamStruct* dps)
 
 void __stdcall SetChangeVolProc(int hArcData, tChangeVolProc pChangeVolProc)
 {
-    LOG_INFO(FUNC + " called");
+    GETL().Info(FUNC + " called");
     int index = IsArcDataCorrect(hArcData) ? hArcData : 0;
     ArchiveList[index].ChangeVolProc = pChangeVolProc;
 }
 
 void __stdcall SetChangeVolProcW(int hArcData, tChangeVolProcW pChangeVolProcW)
 {
-    LOG_INFO(FUNC + " called");
+    GETL().Info(FUNC + " called");
     int index = IsArcDataCorrect(hArcData) ? hArcData : 0;
     ArchiveList[index].ChangeVolProcW = pChangeVolProcW;
 }
 
 void __stdcall SetProcessDataProc(int hArcData, tProcessDataProc pProcessDataProc)
 {
-    LOG_INFO(FUNC + " called");
+    GETL().Info(FUNC + " called");
     int index = IsArcDataCorrect(hArcData) ? hArcData : 0;    
     ArchiveList[index].ProcessDataProc = pProcessDataProc;
 }
 
 void __stdcall SetProcessDataProcW(int hArcData, tProcessDataProcW pProcessDataProcW)
 {
-   LOG_INFO(FUNC + " called");
+    GETL().Info(FUNC + " called");
 
     int index = IsArcDataCorrect(hArcData) ? hArcData : 0;
     ArchiveList[index].ProcessDataProcW = pProcessDataProcW;
