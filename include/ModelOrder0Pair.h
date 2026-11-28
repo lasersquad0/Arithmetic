@@ -146,7 +146,7 @@ public:
 	void Rescale()
 	{
 		summFreq = 0;
-		for (int i = 0; i < UCHAR_CNT; i++)
+		for (uint i = 0; i < UCHAR_CNT; i++)
 			summFreq += (weights[i] -= (weights[i] >> 1));
 	}
 
