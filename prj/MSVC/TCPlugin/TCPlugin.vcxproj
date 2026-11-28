@@ -166,7 +166,10 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="framework.h" />
+    <ClInclude Include="..\..\..\include\Archiver.h" />
+    <ClInclude Include="..\..\..\include\Callback.h" />
+    <ClInclude Include="..\..\..\include\Parameters.h" />
+    <ClInclude Include="PluginParams.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="TCCallback.h" />
     <ClInclude Include="Utils.h" />
