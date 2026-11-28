@@ -6,6 +6,10 @@
  * See the COPYING file for the terms of usage and distribution.
  */
 
+#ifdef WIN32
+#include <windows.h>
+#endif
+
 #include <string.h> // need for strstr under Linux
 #include <sstream>
 #include <string>
