@@ -3,7 +3,8 @@
 #include <iostream>
 #include <filesystem>
 #include <string>
-//#include <direct.h>
+
+#include <windows.h>
 
 #include "LogEngine2/LogEngine.h"
 #include "resource.h"
