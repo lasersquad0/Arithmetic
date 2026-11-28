@@ -151,8 +151,11 @@
     <ClInclude Include="..\..\..\include\resource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\src\resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\..\src\APackLog.lfg" />
+    <None Include="..\..\..\src\ARPackLog.lfg" />
   </ItemGroup>
 </Project>
