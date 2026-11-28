@@ -76,11 +76,13 @@
     <IntDir>$(ProjectDir)$(Platform)\$(Configuration)\</IntDir>
     <OutDir>$(ProjectDir)$(Platform)\$(Configuration)\</OutDir>
     <TargetName>ARPack</TargetName>
+    <PreBuildEventUseInBuild>true</PreBuildEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <IntDir>$(ProjectDir)$(Platform)\$(Configuration)\</IntDir>
     <OutDir>$(ProjectDir)$(Platform)\$(Configuration)\</OutDir>
     <TargetName>ARPack</TargetName>
+    <PreBuildEventUseInBuild>true</PreBuildEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(ProjectDir)$(Platform)\$(Configuration)\</OutDir>
@@ -102,6 +104,10 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <PreBuildEvent>
+      <Command>powershell -NoProfile -ExecutionPolicy Bypass -Command "$f='$(ProjectDir)..\..\..\include\version.h'; (Get-Content $f) | ForEach-Object { if ($_ -match '#define ARI_VER_PATCH (\d+)') { '#define ARI_VER_PATCH ' + ([int]$matches[1] + 1) } else { $_ } } | Set-Content $f"</Command>
+      <Message>Version.h - auto increment of minor version each build.</Message>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -119,6 +125,10 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <PreBuildEvent>
+      <Command>powershell -NoProfile -ExecutionPolicy Bypass -Command "$f='$(ProjectDir)..\..\..\include\version.h'; (Get-Content $f) | ForEach-Object { if ($_ -match '#define ARI_VER_PATCH (\d+)') { '#define ARI_VER_PATCH ' + ([int]$matches[1] + 1) } else { $_ } } | Set-Content $f"</Command>
+      <Message>Version.h - auto increment of minor version each build.</Message>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -138,6 +148,10 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalDependencies>version.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PreBuildEvent>
+      <Command>powershell -NoProfile -ExecutionPolicy Bypass -Command "$f='$(ProjectDir)..\..\..\include\version.h'; (Get-Content $f) | ForEach-Object { if ($_ -match '#define ARI_VER_PATCH (\d+)') { '#define ARI_VER_PATCH ' + ([int]$matches[1] + 1) } else { $_ } } | Set-Content $f"</Command>
+      <Message>Version.h - auto increment of minor version each build.</Message>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -162,6 +176,10 @@
       <AdditionalDependencies>version.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <LinkTimeCodeGeneration>Default</LinkTimeCodeGeneration>
     </Link>
+    <PreBuildEvent>
+      <Command>powershell -NoProfile -ExecutionPolicy Bypass -Command "$f='$(ProjectDir)..\..\..\include\version.h'; (Get-Content $f) | ForEach-Object { if ($_ -match '#define ARI_VER_PATCH (\d+)') { '#define ARI_VER_PATCH ' + ([int]$matches[1] + 1) } else { $_ } } | Set-Content $f"</Command>
+      <Message>Version.h - auto increment of minor version each build.</Message>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\external\cli\CommandLine.cpp" />
@@ -211,9 +229,10 @@
     <ClInclude Include="..\..\..\include\thread_pool.h" />
     <ClInclude Include="..\..\..\include\timer.h" />
     <ClInclude Include="..\..\..\include\Version.h" />
+    <ClInclude Include="..\..\..\src\resource.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\..\src\APackLog.lfg" />
+    <None Include="..\..\..\src\ARPackLog.lfg" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
