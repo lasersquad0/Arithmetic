@@ -48,23 +48,26 @@ public:
 	bool VERBOSE = false;
 	ModelType MODEL_TYPE = ModelType::O2;
 	CoderType CODER_TYPE = CoderType::ARITHMETIC;
-	static const inline string_t CoderNames[(uint)CoderType::CodersCount] = { U("NONE"),U("HUF"),U("AHUF"),U("RLE"),U("ARI"),U("ARI32"),U("ARI64"),U("BITARI"), U("ARIFPAQ") };
-	static const inline bool IsCoder64bit[(uint)CoderType::CodersCount]   = {   false,      true,      true,     true,     false,      false,      true,        true,         true};
-	static const inline string_t ModelTypeCode[(uint)ModelType::ModelsCount]={ U("UNKNOWN"),U("O0"),U("O1"),U("O2"),U("O3"),U("O0FIX"),U("O0SORT"),U("O0PAIR"),U("O3MIX"),U("O1FPAQ") };
+	static const inline string_t CoderNames[(uint)CoderType::CodersCount] = 
+			{ U("NONE"),U("HUF"),U("AHUF"),U("RLE"),U("ARI"),U("ARI32"),U("ARI64"),U("BITARI"), U("ARIFPAQ") };
+	static const inline bool IsCoder64bit[(uint)CoderType::CodersCount]   = 
+			{   false,    true,     true,    true,     false,    false,     true,      true,         true    };
+	static const inline string_t ModelTypeCode[(uint)ModelType::ModelsCount]=
+			{ U("UNKNOWN"),U("O0"),U("O1"),U("O2"),U("O3"),U("O0FIX"),U("O0SORT"),U("O0PAIR"),U("O3MIX"),U("O1FPAQ") };
 
 
-	uint32_t GetThreads() const { return THREADS; }
-	void SetThreads(uint32_t thrds) { THREADS = thrds; }
+	uint32_t GetThreads() const    { return THREADS;    }
 	ModelType GetModelType() const { return MODEL_TYPE; }
-	void SetModelType(ModelType mtype) { MODEL_TYPE = mtype; }
 	CoderType GetCoderType() const { return CODER_TYPE; }
+	bool GetBlockMode() const      { return BLOCK_MODE; }
+	uint64_t GetBlockSize() const  { return BLOCK_SIZE; }
+	bool GetVerbose() const        { return VERBOSE;    }
+	void SetThreads(uint32_t thrds)    { THREADS = thrds;    }
+	void SetModelType(ModelType mtype) { MODEL_TYPE = mtype; }
 	void SetCoderType(CoderType ctype) { CODER_TYPE = ctype; }
-	bool GetVerbose() const { return VERBOSE; }
-	void SetVerbose(bool vrbs) { VERBOSE = vrbs; }
-	bool GetBlockMode() const { return BLOCK_MODE; }
-	void SetBlockMode(bool bmode) { BLOCK_MODE = bmode; }
-	uint64_t GetBlockSize() const { return BLOCK_SIZE; } 
-	void SetBlockSize(uint64_t bsize) { BLOCK_SIZE = bsize; }
+	void SetBlockMode(bool bmode)      { BLOCK_MODE = bmode; }
+	void SetBlockSize(uint64_t bsize)  { BLOCK_SIZE = bsize; }
+	void SetVerbose(bool vrbs)         { VERBOSE = vrbs;     }
 
 #ifdef EXPORT_FOR_DELPHI
  	Parameters (){} // explicit default contructor needed because it is removed by compiler when constructor from TParametersInterface exists
