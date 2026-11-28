@@ -30,7 +30,6 @@ using namespace std;
 //wtos используется:
 // для вызовов logger.Info(var) - они требуют ANSI
 // для выброса исключения. Исключения требуют всегда ANSI
-// Функции работы с файлами типа std::remove() требуют char* -> уже переписал через std::filesystem
 
 
 #define OPT_A U("a")
