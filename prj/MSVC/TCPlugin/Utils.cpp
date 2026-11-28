@@ -1,11 +1,10 @@
 
-#include <windows.h>
 #include <time.h>
 #include "Utils.h"
 
 
 // assuming that dest buffer is large enough
-void WCHARtoChar(char* dest, wchar_t* src)
+/*void WCHARtoChar(char* dest, wchar_t* src)
 {
     //size_t len;
     WideCharToMultiByte(CP_ACP, 0, src, -1, dest, MAX_PATH, nullptr, nullptr);
@@ -20,7 +19,7 @@ void CharToWCHAR(wchar_t* dest, const char* src)
     MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, src, -1, dest, MAX_PATH);
     // mbstowcs_s(&len, dest, MAX_PATH, src, strlen(src));
     // if (len > 0u) dest[len] = '\0';
-}
+}*/
 
 
 uint MakeTCTime(time_t tt)
@@ -109,26 +108,26 @@ bool StrToBoool(const string_t& Value)
 
 void StringListFromDeleteList(char* DeleteList, vect_string_t& StringList)
 {
-    //LOG_INFO("StringListFromDeleteList");
+    //GETL().Info("StringListFromDeleteList");
     char* start = DeleteList;
     while (true)
     {
         if (start[0] == '\0') break;
         StringList.push_back(convert_string<char_t>(start));
-        //LOG_INFO(start);
+        //GETL().Info(start);
         start += strlen(start) + 1;
     }
 }
 
 void StringListFromDeleteList(wchar_t* DeleteList, vect_string_t& StringList)
 {
-    //LOG_INFO("StringListFromDeleteList");
+    //GETL().Info("StringListFromDeleteList");
     wchar_t* start = DeleteList;
     while (true)
     {
         if (start[0] == '\0') break;
         StringList.push_back(start);
-        //LOG_INFO(convert_string<char>(start));
+        //GETL().Info(convert_string<char>(start));
         start += wcslen(start) + 1;
     }
 }
