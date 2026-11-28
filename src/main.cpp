@@ -4,7 +4,9 @@
 #include <filesystem>
 #include <string>
 
+#ifdef WIN32
 #include <windows.h>
+#endif
 
 #include "LogEngine2/LogEngine.h"
 #include "resource.h"
