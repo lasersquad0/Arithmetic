@@ -1,5 +1,7 @@
 #pragma once
-#include <Windows.h>
+
+#define WIN32_LEAN_AND_MEAN  // Exclude rarely-used stuff from Windows headers
+#include <windows.h>
 
 /* Contents of file wcxhead.h */
 /* It contains definitions of error codes, flags and callbacks */
@@ -169,7 +171,5 @@ typedef int(__stdcall* tChangeVolProcW)(WCHAR* ArcName, int Mode);
 /* Notify that data is processed - used for progress dialog */
 typedef int(__stdcall* tProcessDataProc)(char* FileName, int Size);
 typedef int(__stdcall* tProcessDataProcW)(WCHAR* FileName, int Size);
-typedef int(__stdcall* tPkCryptProc)(int CryptoNr, int Mode,
-    char* ArchiveName, char* Password, int maxlen);
-typedef int(__stdcall* tPkCryptProcW)(int CryptoNr, int Mode,
-    WCHAR* ArchiveName, WCHAR* Password, int maxlen);
+typedef int(__stdcall* tPkCryptProc)(int CryptoNr, int Mode, char* ArchiveName, char* Password, int maxlen);
+typedef int(__stdcall* tPkCryptProcW)(int CryptoNr, int Mode, WCHAR* ArchiveName, WCHAR* Password, int maxlen);
