@@ -11,27 +11,26 @@
 
 #pragma warning(disable : 4996) 
 
-void PrintWindowsErrorMessage(const TCHAR* lpszFunction);
+//void PrintWindowsErrorMessage(const TCHAR* lpszFunction);
+void LoadDllPrintErrorMessage(const char* DllName);
 
 #define PROG_LOGO																\
-"Total Commander WCX plugin Test ver. 0.25. Copyright (c) 2004-2024 Oleg Bondar/Andrey Romanchenko.\n"	\
-"Implements algorithm described in \"WCX Writer\'s Reference\" to test plugin's\n"	\
-"functionality.\n"
+"\nTotal Commander WCX plugin Tester ver. 0.25. Copyright (c) 2004-2026 Oleg Bondar/Andrey Romanchenko.\n"	\
+"Emulates TC calls as described in \"WCX Writer\'s Reference\" to test plugin's functionality.\n\n"
 
 #define PROG_USAGE																\
-"Usage:\n"																   \
-"  wcxtest [-f | -l | | -t | -x] [-q] <wcx_path> [<arc_path>] [<dir_path>]\n" \
+"Usage:\n"																		\
+"  TestTCPlugin.exe [-f | -l | | -t | -x] [-q] <wcx_path> [<arc_path>] [<dir_path>]\n" \
 "\n"																			\
-"<wcx_path> - path to WCX plugin\n"												\
-"<arc_path> - path to archive file\n"											\
-"<dir_path> - directory to unpack files, default is current\n"					\
-"  -f - list WCX exported functions\n"											\
+"  <wcx_path> - path to WCX plugin\n"											\
+"  <arc_path> - path to archive file\n"											\
+"  <dir_path> - directory to unpack files, default is current\n\n"				\
+"  -f - list WCX exported functions (default)\n"								\
 "  -c - Show config dialog\n"													\
-"  -l - List archive contents (default)\n"										\
+"  -l - List archive contents\n"												\
 "  -t - Test archive contents\n"												\
 "  -x - eXtract files from archive (overwrite existing)\n"						\
 "  -?, -h - this topic\n"														\
-"\n"																			\
 "  -v - Verbose\n"																\
 "\n"																			\
 "ERRORLEVEL: 0 - success, non zero - some (m.b. unknown) error.\n"				\
@@ -39,6 +38,7 @@ void PrintWindowsErrorMessage(const TCHAR* lpszFunction);
 "Switches are NOT case sensitive. It\'s order - arbitrary.\n"					\
 "Program NOT tested with file names that contains non-ASCII chars.\n"
 
+#define ERR_TOO_MANY_SWITCHES "Syntax error: too many switches.\n"
 
 #define CALLBACK_ABORT 0
 #define CALLBACK_OK    1
@@ -111,7 +111,7 @@ static CanYouHandleThisFileWProc pCanYouHandleThisFileW = nullptr;
 static PackSetDefaultParamsProc pPackSetDefaultParams = nullptr;
 
 
-// WCX plugin filename with or wothour path. From command line.
+// WCX plugin filename with or without path. From command line.
 static char wcx_path[MAX_PATH] = "";
 static WCHAR wcx_pathW[MAX_PATH] = L"";
 
@@ -258,8 +258,8 @@ static int __stdcall ProcessDataW(WCHAR* FileName, int Size)
 	if(Size > 0)
 		printf("%sProcessed %s (%d bytes). Ok.\n", prog_prefix, buf, Size); 
 	else
-		printf("%sProgress (%s): %d%%\n", prog_prefix, buf, -Size);
-	printf(".");
+		printf("\r%sProgress (%s): %d%%", prog_prefix, buf, -Size);
+	//printf(".");
 	fflush(stdout);
 	return CALLBACK_OK; // 1;
 }
@@ -383,7 +383,7 @@ int ProcessFile(HANDLE hArchive, tHeaderData& hdrd)
 				return pfrc;
 				//goto stop;
 			}
-			else printf("Ok.\n");
+			else printf("OK.\n");
 			fflush(stdout);
 		}
 		else 
@@ -407,7 +407,7 @@ int ProcessFile(HANDLE hArchive, tHeaderData& hdrd)
 				return pfrc;
 				//goto stop;
 			}
-			else printf("Ok.\n");
+			else printf("OK.\n");
 			fflush(stdout);
 		}
 		else 
@@ -472,7 +472,7 @@ int ProcessFileEx(HANDLE hArchive, tHeaderDataEx& hdrd)
 				return pfrc;
 				//goto stop;
 			}
-			else printf("Ok.\n");
+			else printf("OK.\n");
 			fflush(stdout);
 		}
 		else
@@ -496,7 +496,7 @@ int ProcessFileEx(HANDLE hArchive, tHeaderDataEx& hdrd)
 				return pfrc;
 				//goto stop;
 			}
-			else printf("Ok.\n");
+			else printf("OK.\n");
 			fflush(stdout);
 		}
 		else
@@ -567,7 +567,7 @@ int ProcessFileExW(HANDLE hArchive, tHeaderDataExW& hdrd)
 				//goto stop;
 			}
 			else 
-				printf("Ok.\n");
+				printf("...OK.\n");
 			fflush(stdout);
 		}
 		else
@@ -615,7 +615,7 @@ int ProcessFileExW(HANDLE hArchive, tHeaderDataExW& hdrd)
 	return 0;
 }
 
-//extern 
+
 int main(int argc, char *argv[])
 {
 	int					i, j, rc = 0;
@@ -628,14 +628,16 @@ int main(int argc, char *argv[])
 	tHeaderDataEx		hdrdEx{0};
 	tHeaderDataExW		hdrdExW{0};
 
+	printf(PROG_LOGO);
+
 	if (argc < 2) 
 	{
-		printf(PROG_LOGO);
+		//printf(PROG_LOGO);
 		printf(PROG_USAGE);
 		return 0;
 	}
 
-	if (argc == 2) open_todo = TODO_FUNCLIST;
+	//if (argc == 2) open_todo = TODO_FUNCLIST; // default command
 
 	/* switches */
 	for(i = 1; i < argc; ++i) 
@@ -643,86 +645,103 @@ int main(int argc, char *argv[])
 		s = argv[i];
 		if(*s != '-' && *s != '/') continue;
 		++s;
-		switch(*s) {
+		switch(*s) 
+		{
 			case 'f':
-			case 'F': /* list of functions mode */
-			if(open_todo < 0) 
-				open_todo = TODO_FUNCLIST;
-			else 
-			{
-				printf("Syntax error: too many switches.\n");
-				printf(PROG_USAGE);
-				return 0;
-			}
-			break;
-
-
-			case 'c':
-			case 'C': /* config mode */
+			case 'F': // list of functions mode
 				if (open_todo < 0)
-					open_todo = TODO_CONFIG;
+				{
+					open_todo = TODO_FUNCLIST;
+				}
 				else
 				{
-					printf("Syntax error: too many switches.\n");
+					printf(ERR_TOO_MANY_SWITCHES);
 					printf(PROG_USAGE);
 					return 0;
 				}
 				break;
 
 
+			case 'c':
+			case 'C': // config mode 
+				if (open_todo < 0)
+				{
+					open_todo = TODO_CONFIG;
+				}
+				else
+				{
+					printf(ERR_TOO_MANY_SWITCHES);
+					printf(PROG_USAGE);
+					return 0;
+				}
+				break;
+
 
 			case 'l':
-			case 'L': /* list mode */
-			if(open_todo < 0) 
-				open_todo = TODO_LIST;
-			else
-			{
-				printf("Syntax error: too many switches.\n");
-				printf(PROG_USAGE);
-				return 0;
-			}
-			break;
+			case 'L': // list mode 
+				if (open_todo < 0)
+				{
+					open_todo = TODO_LIST;
+				}
+				else
+				{
+					printf(ERR_TOO_MANY_SWITCHES);
+					printf(PROG_USAGE);
+					return 0;
+				}
+				break;
 
 			case 't':
-			case 'T': /* test mode */
-			if(open_todo < 0) 
-				open_todo = TODO_TEST;
-			else 
-			{
-				printf("Syntax error: too many switches.\n");
-				printf(PROG_USAGE);
-				return 0;
-			}
-			break;
+			case 'T': // test archive mode
+				if (open_todo < 0)
+				{
+					open_todo = TODO_TEST;
+				}
+				else
+				{
+					printf(ERR_TOO_MANY_SWITCHES);
+					printf(PROG_USAGE);
+					return 0;
+				}
+				break;
 
 			case 'x':
 			case 'X': /* extract mode */
-			if(open_todo < 0) 
-				open_todo = TODO_EXTRACT;
-			else 
-			{
-				printf("Syntax error: too many switches.\n");
-				printf(TODO_FUNCLIST);
-				return 0;
-			}
-			break;
+				if (open_todo < 0)
+				{
+					open_todo = TODO_EXTRACT;
+				}
+				else
+				{
+					printf(ERR_TOO_MANY_SWITCHES);
+					printf(PROG_USAGE);
+					return 0;
+				}
+				break;
 
 			case 'v':
 			case 'V':
-			verbose = 1;
-			break;
+				verbose = 1;
+				break;
 
 			case '?':
 			case 'h':
 			case 'H':
-			printf(PROG_LOGO);
-			printf(TODO_FUNCLIST);
-			return 0;
+				if (open_todo >= 0)
+				{
+					printf(ERR_TOO_MANY_SWITCHES);
+					printf(PROG_USAGE);
+					return 0;
+				}
+
+				//printf(PROG_LOGO);
+				printf(PROG_USAGE);
+				return 0;
 
 			default:
-			printf("Syntax error: invalid switch.\n");
-			printf(PROG_USAGE);
-			return 0;
+				printf("Syntax error: invalid switch.\n");
+				printf(PROG_USAGE);
+				return 0;
 		}
 	}
 
@@ -736,37 +755,36 @@ int main(int argc, char *argv[])
 		switch(j) 
 		{
 			case 0:
-			strcpy(wcx_path, argv[i]);
-			CharToWCHAR(wcx_pathW, wcx_path);
-			break;
-
+				strcpy(wcx_path, argv[i]);
+				CharToWCHAR(wcx_pathW, wcx_path);
+				break;
 			case 1:
-			strcpy(arc_path, argv[i]);
-			CharToWCHAR(arc_pathW, arc_path);
-			break;
+				strcpy(arc_path, argv[i]);
+				CharToWCHAR(arc_pathW, arc_path);
+				break;
 
 			case 2:
-			strcpy(dir_path, argv[i]);
-			CharToWCHAR(dir_pathW, dir_path);
-			break;
+				strcpy(dir_path, argv[i]);
+				CharToWCHAR(dir_pathW, dir_path);
+				break;
 
 			default:
-			printf("Syntax error: too many arguments.\n");
-			printf(PROG_USAGE);
-			return 0;
+				printf("Syntax error: too many arguments.\n\n");
+				printf(PROG_USAGE);
+				return 0;
 		}
 		++j;
 	}
 
 	if(!*wcx_path) 
 	{
-		printf("Syntax error: no WCX name.\n");
+		printf("Syntax error: no WCX plugin file name.\n\n");
 		printf(PROG_USAGE);
 		return 0;
 	}
 	if(!*arc_path && (open_todo == TODO_LIST || open_todo == TODO_TEST || open_todo == TODO_EXTRACT)) 
 	{
-		printf("Syntax error: no archive name.\n");
+		printf("Syntax error: no archive name.\n\n");
 		printf(PROG_USAGE);
 		return 0;
 	}
@@ -781,19 +799,19 @@ int main(int argc, char *argv[])
 			break;
 
 			case TODO_LIST:
-			printf("%sUsing \"%s\" for list files in \"%s\".\n", prog_prefix, wcx_path, arc_path);
+			printf("%sUsing '%s' for list files in '%s'.\n", prog_prefix, wcx_path, arc_path);
 			break;
 
 			case TODO_TEST:
-			printf("%sUsing \"%s\" for test files in \"%s\".\n", prog_prefix, wcx_path, arc_path);
+			printf("%sUsing '%s' for test files in '%s'.\n", prog_prefix, wcx_path, arc_path);
 			break;
 
 			case TODO_EXTRACT:
-			printf("%sUsing \"%s\" for extract files from \"%s\" to \"%s\".\n", prog_prefix, wcx_path, arc_path, dir_path);
+			printf("%sUsing '%s' for extract files from '%s' to \"%s\".\n", prog_prefix, wcx_path, arc_path, dir_path);
 			break;
 
 			case TODO_CONFIG:
-			printf("%sUsing \"%s\" to configure settings.\n", prog_prefix, wcx_path);
+			printf("%sUsing '%s' to configure settings.\n", prog_prefix, wcx_path);
 			break;
 
 			default:
@@ -802,20 +820,22 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	if(verbose) printf("%sLoading plugin %s... ", prog_prefix, wcx_path);
+	if(verbose) 
+		printf("%sLoading plugin '%s'... ", prog_prefix, wcx_path);
 	if(!(hwcx = LoadLibraryA(wcx_path))) 
 	{
 		if(verbose) 
 			printf("Failed.\n");
 		else
 		{
-			printf("Failed loading plugin '%s'.\n", wcx_path);
-			PrintWindowsErrorMessage(_T("LoadLibrary"));
+			printf("Failed loading plugin '%s': ", wcx_path);
+			LoadDllPrintErrorMessage(wcx_path);
+			printf("\n");
 		}
 		return ERR_NO_WCX;
 	}
 
-	if(verbose) printf("Ok.\n");
+	if(verbose) printf("OK.\n");
 
 	/* mandatory */
 	pOpenArchive =			(OpenArchiveProc)GetProcAddress(hwcx, "OpenArchive");
@@ -847,7 +867,7 @@ int main(int argc, char *argv[])
 
 	if(open_todo == TODO_FUNCLIST) 
 	{
-		printf("%sExported WCX functions in \"%s\":\n", prog_prefix, wcx_path);
+		printf("%sExported WCX functions in '%s':\n", prog_prefix, wcx_path);
 		if(pOpenArchive			) printf("%s  OpenArchive\n", prog_prefix);
 		if(pOpenArchiveW		) printf("%s  OpenArchiveW\n", prog_prefix);
 		if(pReadHeader			) printf("%s  ReadHeader\n", prog_prefix);
@@ -878,7 +898,7 @@ int main(int argc, char *argv[])
 		{
 			int	pc = pGetPackerCaps(), f = 0;
 
-			printf("%sPackerCaps: %u =", prog_prefix, pc);
+			printf("\n%sPackerCaps: %u =", prog_prefix, pc);
 			if(pc & PK_CAPS_NEW			) { printf("%s PK_CAPS_NEW", f ? " |" : ""); f = 1; }
 			if(pc & PK_CAPS_MODIFY		) { printf("%s PK_CAPS_MODIFY", f ? " |" : ""); f = 1; }
 			if(pc & PK_CAPS_MULTIPLE	) { printf("%s PK_CAPS_MULTIPLE", f ? " |" : ""); f = 1; }
@@ -904,9 +924,9 @@ int main(int argc, char *argv[])
 		goto stop;
 	}
 
-	// function OpenArchive must exist in any case. if OpenArchiveW exists then it will be called, but OpenArchive must exist too for proper TC work
-	// function ReadHeader must exist in WCX even is you use ReadHeaderEx or ReadHeaderExW
-	// SetProcessDataProc must exist in WCX. if both SetProcessDataProc and SetProcessDataProcW present -  both of them are called by TC for some reason
+	// Function OpenArchive must exist in any case. Ff OpenArchiveW exists then it will be called, but OpenArchive must exist too for proper TC work
+	// Function ReadHeader must exist in WCX even is you use ReadHeaderEx or ReadHeaderExW
+	// SetProcessDataProc must exist in WCX. Ff both SetProcessDataProc and SetProcessDataProcW present -  both of them are called by TC for some reason
 	if ( !(pOpenArchive && pReadHeader && pProcessFile && pCloseArchive && pSetChangeVolProc && pSetProcessDataProc) )
 	{
 		printf("%sError: There IS NOT mandatory function(s):", prog_prefix);
@@ -937,12 +957,12 @@ int main(int argc, char *argv[])
 		dps.PluginInterfaceVersionHi = 2; // latest wcx plugin API version on Aug 2024
 		dps.PluginInterfaceVersionLow = 22;
 		strcpy_s(dps.DefaultIniName, sizeof(dps.DefaultIniName), "TestIniFileName.ini");
-		if (verbose) printf("%sCalling PackSetDefaultParams. IniFile: %s Version: %d.%d ... ", prog_prefix, dps.DefaultIniName, dps.PluginInterfaceVersionHi, dps.PluginInterfaceVersionLow);
+		if (verbose) printf("%sCalling PackSetDefaultParams. IniFile:'%s', Version: %d.%d ... ", prog_prefix, dps.DefaultIniName, dps.PluginInterfaceVersionHi, dps.PluginInterfaceVersionLow);
 		pPackSetDefaultParams(&dps);
-		if (verbose) printf("Ok.\n");
+		if (verbose) printf("OK.\n");
 	}
 
-	if(verbose) printf("%sOpening archive %s...", prog_prefix, arc_path);
+	if(verbose) printf("%sOpening archive '%s'...", prog_prefix, arc_path);
 	memset(&arcd, 0, sizeof(arcd));
 	memset(&arcdW, 0, sizeof(arcdW));
 	arcd.ArcName = arc_path;
@@ -950,20 +970,20 @@ int main(int argc, char *argv[])
 	switch(open_todo) 
 	{
 		case TODO_LIST:
-		arcd.OpenMode = PK_OM_LIST;
-		arcdW.OpenMode = PK_OM_LIST;
-		break;
+			arcd.OpenMode = PK_OM_LIST;
+			arcdW.OpenMode = PK_OM_LIST;
+			break;
 
 		case TODO_TEST:
 		case TODO_EXTRACT:
-		arcd.OpenMode = PK_OM_EXTRACT;
-		arcdW.OpenMode = PK_OM_EXTRACT;
-		break;
+			arcd.OpenMode = PK_OM_EXTRACT;
+			arcdW.OpenMode = PK_OM_EXTRACT;
+			break;
 
 		default:
-		printf("%sUnknown TODO\n", prog_prefix);
-		rc = ERR_OPEN_FAIL;
-		goto stop;
+			printf("%sUnknown TODO\n", prog_prefix);
+			rc = ERR_OPEN_FAIL;
+			goto stop;
 	}
 
 	if (pOpenArchiveW)
@@ -993,7 +1013,7 @@ int main(int argc, char *argv[])
 			goto stop;
 		}
 	}
-	if (verbose) printf("Ok\n");
+	if (verbose) printf("OK\n");
 
 	if(verbose) printf("%sHandle returned by WCX: %p\n", prog_prefix, hArchive), fflush(stdout);
 
@@ -1006,19 +1026,19 @@ int main(int argc, char *argv[])
 	switch (open_todo)
 	{
 	case TODO_LIST:
-		if (verbose) printf("%sList of files in %s\n", prog_prefix, arc_path);
-		printf("%s Length    YYYY/MM/DD HH:MM:SS   Attr   Name\n", prog_prefix);
+		if (verbose) printf("%sList of files in '%s'\n", prog_prefix, arc_path);
+		printf("%s   Length  YYYY/MM/DD HH:MM:SS   Attr   Name\n", prog_prefix);
 		printf("%s---------  ---------- --------  ------  ------------\n", prog_prefix);
 		break;
 
 	case TODO_TEST:
-		if (verbose) printf("%sTesting files in %s\n", prog_prefix, arc_path);
-		if (verbose) printf("%s--------\n", prog_prefix);
+		if (verbose) printf("%sTesting files in '%s'\n", prog_prefix, arc_path);
+		if (verbose) printf("%s---------\n", prog_prefix);
 		break;
 
 	case TODO_EXTRACT:
-		if (verbose) printf("%sExtracting files from %s\n", prog_prefix, arc_path);
-		if (verbose) printf("%s--------\n", prog_prefix);
+		if (verbose) printf("%sExtracting files from '%s'\n", prog_prefix, arc_path);
+		if (verbose) printf("%s---------\n", prog_prefix);
 		break;
 
 	default:
@@ -1038,7 +1058,7 @@ int main(int argc, char *argv[])
 		if (rc) break;
 	}
 
-	if(verbose) printf("%s--------\n", prog_prefix);
+	if(verbose) printf("%s---------\n", prog_prefix);
 	if(verbose) printf("%s%s\n", prog_prefix, WCX_err_msg(rc)); 
 	fflush(stdout);
 	if(rc == E_END_ARCHIVE) rc = 0;
@@ -1054,15 +1074,17 @@ stop:
 		}
 		if(pCloseArchive(hArchive)) 
 		{
-			if(verbose) printf("Failed: %d\n", rc); 
-			else printf("Failed closing archive: %d\n", rc);
+			if(verbose) 
+				printf("Failed: %d\n", rc); 
+			else 
+				printf("Failed closing archive: %d\n", rc);
 			fflush(stdout);
 			rc = ERR_CLOSE_FAIL;
 		} else 
 		{
 			if(verbose) 
 			{
-				printf("Ok.\n");
+				printf("OK.\n");
 				fflush(stdout);
 			}
 			hArchive = NULL;
@@ -1087,7 +1109,7 @@ stop:
 		{
 			if(verbose) 
 			{
-				printf("Ok.\n");
+				printf("OK.\n");
 				fflush(stdout);
 			}
 			hwcx = NULL;
@@ -1099,5 +1121,8 @@ stop:
 		printf("%sERRORLEVEL: %d\n", prog_prefix, rc);
 		fflush(stdout);
 	}
+	
+	printf("\n%sDONE\n", prog_prefix);
+
 	return rc;
 }
