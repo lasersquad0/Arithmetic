@@ -245,16 +245,17 @@
         <None Include="..\..\..\include\timer.h">
             <BuildOrder>46</BuildOrder>
         </None>
-        <ResourceCompile Include="Arithmetic.rc">
-            <Form>Arithmetic.res</Form>
-            <BuildOrder>40</BuildOrder>
-        </ResourceCompile>
         <CppCompile Include="..\..\..\src\ArchiveHeader.cpp">
             <BuildOrder>41</BuildOrder>
         </CppCompile>
         <CppCompile Include="..\..\..\src\Archiver.cpp">
             <BuildOrder>41</BuildOrder>
         </CppCompile>
+        <ResourceCompile Include="..\..\..\src\Arithmetic.rc">
+            <ModuleName>Arithmetic.rc</ModuleName>
+            <Form>Arithmetic.res</Form>
+            <BuildOrder>40</BuildOrder>
+        </ResourceCompile>
         <CppCompile Include="..\..\..\src\CommonFunctions.cpp">
             <BuildOrder>41</BuildOrder>
         </CppCompile>
