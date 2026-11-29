@@ -368,4 +368,6 @@ FodyWeavers.xsd
 *.local
 *.~dsk
 *.dsv
+*.identcache
+*.tvsconfig
 
