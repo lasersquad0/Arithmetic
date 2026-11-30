@@ -90,7 +90,8 @@ static void InitDefaultLogger()
 	LogEngine::Logger& logger = LogEngine::GetMultiLogger(Global::LOGGER_NAME, { consoleSink, fileSink });
 	logger.SetLogLevel(LogEngine::llInfo); // set log level for logger and all its sinks.
 
-	LOG_INFO("ARPackLog.lfg is not found, use default logging configuration.");
+	logger.InfoFmt("Log config file '{}' is not found or does not contain needed logger '{}', default logging configuration will be used.", 
+		           Global::LFGFILE_NAME, Global::LOGFILE_NAME);
 }
 
 #define TRYCATCH(_,__) try {(_);}catch(...){logger.Warn(__);}
@@ -99,7 +100,6 @@ static void InitDefaultLogger()
 void CheckParametersValidity(Parameters& params);
 
 int main(int argc, char* argv[])
-//int _tmain(int argc, _TCHAR* argv[])
 {
 #ifdef WIN32
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
@@ -107,10 +107,17 @@ int main(int argc, char* argv[])
 	_CrtMemCheckpoint(&s1); // Take a snapshot at the start of main()
 #endif
 
+	Global::APP_EXE_NAME = ExtractFileName(argv[0]); // this statement needs to be before first possible call of PrintUsage().
+	Global::APP_NAME = StripFileExt(Global::APP_EXE_NAME);
+
 	try
 	{
 		// try to load .lfg file from currect directory
 		LogEngine::InitFromFile(Global::LFGFILE_NAME); // throws an exception if file is not found
+		
+		// check that needed logger is present in .lfg file
+		if (!LogEngine::LoggerExist(Global::LOGGER_NAME)) 
+			throw LogEngine::FileException(std::format("Logger '{}' is not found in '{}' file", Global::LOGGER_NAME, Global::LFGFILE_NAME));
 
 	}
 	catch (LogEngine::FileException&)
@@ -123,6 +130,10 @@ int main(int argc, char* argv[])
 			{
 				// try to load .lfg again 
 				LogEngine::InitFromFile(Global::LFGFILE_NAME); // throws an exception if file is not found
+				
+				// check that needed logger is present in .lfg file
+				if (!LogEngine::LoggerExist(Global::LOGGER_NAME))
+					throw LogEngine::FileException(std::format("Logger '{}' is not found in '{}' file", Global::LOGGER_NAME, Global::LFGFILE_NAME));
 			}
 			catch (LogEngine::FileException&)
 			{
@@ -141,6 +152,7 @@ int main(int argc, char* argv[])
 #endif
 	}
 
+	
 	GET_LOGGER();
 	logger.Imbue(Global::GetLoc()); // first call after logger initialization, set locale into logger
 	cout.imbue(Global::GetLoc());
@@ -149,13 +161,9 @@ int main(int argc, char* argv[])
 	SetConsoleOutputCP(CP_UTF8);
 #endif
 
-    Global::APP_EXE_NAME = argv[0]; // this statement needs to be before first possible call of PrintUsage().
-	Global::APP_NAME = StripFileExt(argv[0]);
-	Global::LOGGER_NAME = Global::APP_NAME;
-
 	logger.Debug(Global::APP_NAME + " coder start");
 
-	logger.InfoFmt("\n{} arithmetic compressor{}.{}.{} x64 Copyright(c) 2024 - 2026 Andrey Romanchenko{}", Global::APP_NAME, ARI_VER_MAJOR, ARI_VER_MINOR, ARI_VER_PATCH, ARI_BUILD_DATE);
+	logger.InfoFmt("\n{} arithmetic archiver v{}.{}.{} x64 Copyright(c) 2024 - 2026 Andrey Romanchenko {}", Global::APP_NAME, ARI_VER_MAJOR, ARI_VER_MINOR, ARI_VER_PATCH, ARI_BUILD_DATE);
 
     CDefaultParser defaultParser;
     CCommandLine cmd;
