@@ -71,7 +71,7 @@ public:
 	}
 
 	// sets log line pattern for the specified by parameter 'll' log line
-	void SetPattern(const std::string& pattern, LogLevel ll) override
+	void SetPattern(LogLevel ll, const std::string& pattern) override
 	{
 		std::lock_guard<Mutex> lock(FMutex);
 		FLayout->SetPattern(ll, pattern);
