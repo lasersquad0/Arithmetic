@@ -1,9 +1,7 @@
 ********************************
-Project name:                           Arithmetic file compression tool
+Project name: ARPack - file compression tool (archiver)
 
-Resources: 
-	Maintainers			Andrey Romanchenko <lasersquad@gmail.com>
-
+Maintainers:  Andrey Romanchenko <lasersquad@gmail.com>
 
 ********************************
 + means "added"
@@ -11,10 +9,18 @@ Resources:
 * means "fixed" or "modified"
 ********************************
 
-XXX.06.2025
-[+] Added possibility to do BWT adn MFT transitions in separate threads. Main compression still is single threaded. 
-[+] Added new coder fpaqbitcoder.
-[-] Started removing log4cpp depended code
-[*] Improved code compatibility with CBuilder
+28.11.2026
+[+] Four arithmetic coder implementations - 32bit, 64 bit, byte-wise, bit-wise. Each of them can be either ordinary or adaptive.
+[+] BWT and MTF transformations which are done before actual compression significantly increasing level of compression.
+[+] BWT adn MFT transformations can be done in separate threads.  
+[+] Several simple models (order0, order1, order2, and order3) that can be used with any compression coders.
+[+] Compression/decompression can be done in several threads.
+[+] Up to 65535 files in archive file.
+[+] Support for large files in archive (up to 100G).
+[+] Unicode support in filenames.
+[+] Can be buit as: console app, static library, BPL library for C++ Builder.
+[+] Total Commander Plugin to easy work with archives from Total Commander
+[+] Command line tool for testing Total Commander plugin
+[-] Removed log4cpp depended code
 [*] Arithmetic.lfg moved to "root" folder to be used by other Arithmetic projects
 
