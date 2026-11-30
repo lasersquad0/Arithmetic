@@ -33,7 +33,7 @@ public:
 
 	void ResetModel()
 	{
-		int i;
+		UINT i;
 		for (i = 0; i < NO_OF_CHARS; i++) // 256
 		{
 			char_to_index[i] = i + 1;

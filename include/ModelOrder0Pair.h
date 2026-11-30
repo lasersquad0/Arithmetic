@@ -44,7 +44,7 @@ public:
 		haveSymbol = false;
 		symbol1 = 0;
 		summFreq = 256; // sum of all default weights
-		for (int i = 0; i < UCHAR_CNT; i++) weights[i] = static_cast<UINT>(1); // by default all weights are set to 1
+		for (UINT i = 0; i < UCHAR_CNT; i++) weights[i] = static_cast<UINT>(1); // by default all weights are set to 1
 	}
 
 	void StopEncode() override
@@ -146,7 +146,7 @@ public:
 	void Rescale()
 	{
 		summFreq = 0;
-		for (uint i = 0; i < UCHAR_CNT; i++)
+		for (UINT i = 0; i < UCHAR_CNT; i++)
 			summFreq += (weights[i] -= (weights[i] >> 1));
 	}
 
