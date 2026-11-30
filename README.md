@@ -32,7 +32,7 @@ You do not need any additional software installed to run ARPack archiver
 If you run `ARPack.exe` without parameters it will show you list of command line parameters it accepts. 
 
 ```
-ARPack arithmetic compressor 1.3.0 x64 Copyright(c) 2024 - 2026 Andrey Romanchenko 26 Oct 2026
+ARPack arithmetic compressor 1.1.25 x64 Copyright(c) 2024 - 2026 Andrey Romanchenko 26 Oct 2026
 
 Usage:
    ARPack.exe -command <arg1>...<argN> -option <arg>
