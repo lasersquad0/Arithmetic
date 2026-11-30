@@ -20,7 +20,7 @@ void ArchiveHeader::ListContent(const string_t& arcFilename, bool verbose)
 	size_t maxFileName = MIN_FN_COLW;
 
 	//TODO probably add calc of width of more columns here
-	for (int i = 0; i < m_files.size(); i++)
+	for (size_t i = 0; i < m_files.size(); i++)
 	{
 		FileRecord& fr = m_files[i];
 		if (maxFileName < fr.fileName.size()) maxFileName = fr.fileName.size();
@@ -31,7 +31,7 @@ void ArchiveHeader::ListContent(const string_t& arcFilename, bool verbose)
 	logger.InfoFmt("{:<{}}{:>18}{:>15}{:>8}{:>11}{:>6}{:>7}{:>7}{:>20}{:>13}", 
 		"File name", maxFileName, "File size", "Compressed", "Blocks", "Block size", "Alg", "Model", "Ratio", "Modified", "CRC32");
 
-	for (int i = 0; i < m_files.size(); i++)
+	for (size_t i = 0; i < m_files.size(); i++)
 	{
 		FileRecord fr = m_files[i];
 
@@ -48,7 +48,7 @@ void ArchiveHeader::ListContent(const string_t& arcFilename, bool verbose)
 
 	if (verbose)
 	{
-		for (int i = 0; i < m_files.size(); i++)
+		for (size_t i = 0; i < m_files.size(); i++)
 		{
 			FileRecord fr = m_files[i];
 
@@ -90,7 +90,7 @@ vect_fr_t& ArchiveHeader::FillFileRecs(const vect_string_t& filenames, const Par
 {
 	m_files.clear();
 
-	for (int i = 0; i < filenames.size(); i++) 
+	for (size_t i = 0; i < filenames.size(); i++) 
 	{
 		if (std::filesystem::exists(filenames[i]))
 		{
