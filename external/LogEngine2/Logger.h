@@ -118,7 +118,7 @@ public:
 	{
 		for (auto& sk: FSinks)
 		{
-			sk->SetPattern(pattern, ll);
+			sk->SetPattern(ll, pattern);
 		}
 	}
 

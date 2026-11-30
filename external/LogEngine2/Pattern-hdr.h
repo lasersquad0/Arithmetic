@@ -140,7 +140,6 @@ LOGENGINE_INLINE void Pattern::parsePattern(const std::string& pattern)
 			if (i < pattern.size()) // do not forget to add second % to placeholder
 				macro += pattern[i++];
 
-
 			Holder** holderPtr = FDefHolders.GetValuePointer(macro);
 			if (holderPtr == nullptr)
 			{

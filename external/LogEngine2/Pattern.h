@@ -353,6 +353,7 @@ class Pattern
 {
 protected:
 	// table of pairs Macro name -> class handler for this macro
+	// macro names are case INsensitive 
 	inline static const THashOwner FDefHolders
 	{ {LoggerNameMacro, new LoggerNameHolder()}, {LogLevelMacro, new LogLevelHolder()}, {MessageMacro, new MessageHolder()},
 	  {DateMacro, new DateHolder()}, {TimeMacro, new TimeHolder()}, {DateTimeMacro, new DateTimeHolder()},

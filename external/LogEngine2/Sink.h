@@ -48,7 +48,7 @@ public:
 	/**
 	* Sets log line pattern for the specified log level
 	**/
-	virtual void SetPattern(const std::string& pattern, LogLevel ll) = 0;
+	virtual void SetPattern(LogLevel ll, const std::string& pattern) = 0;
 
 	/**
 	* Sets one log line pattern for all log levels
