@@ -89,9 +89,9 @@ public:
 namespace Global
 {
     // this name used in PrintUsage function as for now
-	inline std::string APP_EXE_NAME = "SOME APP.exe"; // initialized from argv[0] in main()
-	inline std::string APP_NAME = "SOME APP";         // initialized from argv[0] in main()
-	inline std::string LOGGER_NAME = "SOME L NAME";   // initialized from argv[0] in main()
+	inline std::string APP_EXE_NAME = "SOME_APP.exe"; // initialized from argv[0] in main()
+	inline std::string APP_NAME = "SOME_APP";         // initialized from argv[0] in main()
+	inline std::string LOGGER_NAME = "ARPack";        // this is fixed name of the logger
 	const inline std::string LOGFILE_NAME = "ARPackLogfile_%PID%.log";
 	const inline std::string LFGFILE_NAME = "ARPackLog.lfg";
 	inline LogEngine::Logger& GetLogger()
